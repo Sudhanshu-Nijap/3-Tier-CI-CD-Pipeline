@@ -1,20 +1,18 @@
-# Stage 1: Build
-FROM golang:1.26-alpine AS builder
+FROM node:24-alpine
 
 WORKDIR /app
 
+# Copy package.json and package-lock.json
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install --production
+
+# Copy the rest of the application code
 COPY . .
-RUN go mod tidy && CGO_ENABLED=0 GOOS=linux go build -o skillpulse .
 
-# Stage 2: Run
-FROM alpine:3.23
-
-RUN apk --no-cache add ca-certificates
-
-WORKDIR /app
-
-COPY --from=builder /app/skillpulse .
-
+# Expose the port the app runs on
 EXPOSE 8080
 
-CMD ["./skillpulse"]
+# Command to run the application
+CMD ["node", "index.js"]
